@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+    {% block title %}Future Crop Simulation{% endblock %}
+    {% block content %}
+    <div class="row">
+      <div class="col-lg-4">
+        <div class="card shadow-sm mb-3">
+          <div class="card-header fw-bold">Simulation Inputs</div>
+          <div class="card-body">
+            <form method="post" enctype="multipart/form-data">
+              <div class="mb-3">
+                <label class="form-label">Region / Field ID</label>
+                <select name="region" class="form-select">
+                  {% for r in regions %}
+                    <option value="{{ r }}">{{ r }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Primary Crop</label>
+                <select name="crop" class="form-select">
+                  {% for c in crops %}
+                    <option value="{{ c }}">{{ c }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Start date</label>
+                <input type="date" name="start_date" class="form-control" value="{{ today }}"/>
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Seasons to simulate</label>
+                <input type="number" name="seasons" min="1" max="4" value="2" class="form-control" />
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Scenario</label>
+                <select name="scenario" class="form-select">
+                  {% for val, label in scenarios %}
+                    <option value="{{ val }}">{{ label }}</option>
+                  {% endfor %}
+                </select>
+                <div class="form-text">
+                  Run “what-if” simulations: dry/wet year, heatwaves, low inputs, etc.
+                </div>
+              </div>
+
+              <hr />
+              <h6>Crop Rotation / Planting Schedule</h6>
+              <div class="mb-3">
+                <label class="form-label">Inline plan (Season, Crop)</label>
+                <textarea
+                  name="rotation_plan"
+                  rows="6"
+                  class="form-control"
+                  placeholder="Season 1, Maize
+Season 2, Soybean
+Season 3, Wheat"
+                ></textarea>
+                <div class="form-text">
+                  You can also upload a CSV version below.
+                </div>
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Upload rotation CSV (optional)</label>
+                <input type="file" name="rotation_file" class="form-control" />
+              </div>
+
+              <div class="d-grid">
+                <button class="btn btn-success" type="submit">
+                  Run Future Crop Simulation
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-8">
+        <div class="card shadow-sm mb-3">
+          <div class="card-header fw-bold">Feature 3 – Generative Future Crop Visualization</div>
+          <div class="card-body">
+            <p>
+              This feature combines synthetic NDVI/EVI time series, weather forecast, soil & terrain profiles,
+              and your crop rotation plan to generate future crop growth simulations.
+            </p>
+            <ul>
+              <li>Simulated crop growth imagery (multi-panel figure)</li>
+              <li>Multi-season crop rotation simulations and health indicators</li>
+              <li>Growth stage predictions along a timeline</li>
+              <li>What-if scenario visualizations (dry / wet / heatwave / low input)</li>
+              <li>Crop selection suggestions based on soil and climate profiles</li>
+              <li>RL-style optimization stats for rotation planning</li>
+            </ul>
+            <p class="text-muted mb-0">
+              In your full stack system, this module can be called via REST from FastAPI or integrated into a unified
+              agro-features dashboard.
+            </p>
+          </div>
+        </div>
+
+        <div class="card shadow-sm">
+          <div class="card-header fw-bold">How it works (Architecture Overview)</div>
+          <div class="card-body small">
+            <div class="row">
+              <div class="col-md-6">
+                <h6>Backend Data</h6>
+                <ul>
+                  <li>Historical NDVI/EVI (synthetic stub)</li>
+                  <li>Weather forecast (Open-Meteo compatible)</li>
+                  <li>Terrain &amp; soil (Copernicus-style)</li>
+                  <li>Ag Data Commons-style metadata</li>
+                </ul>
+              </div>
+              <div class="col-md-6">
+                <h6>Model Stack</h6>
+                <ul>
+                  <li>Temporal forecaster stub (TFT / Informer ready)</li>
+                  <li>RL rotation optimizer (MuZero-style API)</li>
+                  <li>GAN / diffusion-like visualization (matplotlib multi-panel)</li>
+                  <li>End-to-end MLOps ready: single entry point, clear contracts</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endblock %}

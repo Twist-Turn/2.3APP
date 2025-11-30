@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+{% block title %}Simulation Results{% endblock %}
+{% block content %}
+<div class="row mb-3">
+  <div class="col-md-12">
+    <a href="{{ url_for('index') }}" class="btn btn-link">&larr; Back to inputs</a>
+  </div>
+</div>
+
+<div class="row">
+  <div class="col-lg-4">
+    <div class="card shadow-sm mb-3">
+      <div class="card-header fw-bold">Run Summary</div>
+      <div class="card-body">
+        <p class="mb-1"><strong>Region:</strong> {{ region }}</p>
+        <p class="mb-1"><strong>Crop:</strong> {{ crop }}</p>
+        <p class="mb-1"><strong>Seasons:</strong> {{ seasons }}</p>
+        <p class="mb-1"><strong>Scenario:</strong> {{ scenario }}</p>
+        <p class="mb-1"><strong>Start date:</strong> {{ start_date }}</p>
+      </div>
+    </div>
+
+    <div class="card shadow-sm mb-3">
+      <div class="card-header fw-bold">Key Metrics</div>
+      <div class="card-body">
+        <div class="metric-pill">
+          <span class="label">Yield index</span>
+          <span class="value">{{ metrics.yield_index }}</span>
+        </div>
+        <div class="metric-pill">
+          <span class="label">Stress risk</span>
+          <span class="value">{{ metrics.stress_risk }}</span>
+        </div>
+        <div class="metric-pill">
+          <span class="label">Weather volatility</span>
+          <span class="value">{{ metrics.weather_volatility }}</span>
+        </div>
+        <div class="metric-pill">
+          <span class="label">Soil score</span>
+          <span class="value">{{ metrics.soil_score }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card shadow-sm mb-3">
+      <div class="card-header fw-bold">RL Optimizer (MuZero-style)</div>
+      <div class="card-body small">
+        <p class="mb-1"><strong>Best score:</strong> {{ rl_metrics.best_score }}</p>
+        <p class="mb-1"><strong>Episodes:</strong> {{ rl_metrics.episodes }}</p>
+        <p class="mb-1"><strong>Simulated rollouts:</strong> {{ rl_metrics.simulated_rollouts }}</p>
+        <p class="mb-1"><strong>Policy entropy:</strong> {{ rl_metrics.policy_entropy }}</p>
+        <p class="text-muted mt-2 mb-0">
+          These are synthetic RL-style stats from a local search optimizer. Swap in a
+          real MuZero agent later without changing the UI.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="card shadow-sm mb-3">
+      <div class="card-header fw-bold">Simulated Crop Growth Imagery</div>
+      <div class="card-body text-center">
+        <img
+          src="{{ url_for('static', filename=image_path) }}"
+          class="img-fluid rounded border"
+          alt="Simulated crop growth visualization"
+        />
+      </div>
+    </div>
+
+    <div class="card shadow-sm mb-3">
+      <div class="card-header fw-bold">Optimized Crop Rotation Plan</div>
+      <div class="card-body">
+        <div class="table-responsive">
+          <table class="table table-sm align-middle mb-0">
+            <thead>
+              <tr>
+                <th>Season</th>
+                <th>Crop</th>
+                <th>Rotation health</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for row in rotation_plan %}
+                <tr>
+                  <td>{{ row.season }}</td>
+                  <td>{{ row.crop }}</td>
+                  <td>
+                    <span class="badge bg-success-subtle text-success-emphasis">
+                      {{ row.rotation_health }}
+                    </span>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="card shadow-sm mb-3">
+      <div class="card-header fw-bold">Growth Stage Predictions</div>
+      <div class="card-body small">
+        <div class="growth-timeline">
+          {% for g in growth_forecast.growth_timeline[:60] %}
+            <div class="growth-item">
+              <span class="date">{{ g.date }}</span>
+              <span class="stage">{{ g.stage }}</span>
+              <span class="score">{{ g.growth_score }}</span>
+            </div>
+          {% endfor %}
+        </div>
+        <p class="text-muted mt-2 mb-0">
+          Showing first 60 days of predicted stages and growth scores. The full timeline is
+          available through the backend API.
+        </p>
+      </div>
+    </div>
+
+    <div class="card shadow-sm mb-3">
+      <div class="card-header fw-bold">Crop Selection Suggestions</div>
+      <div class="card-body small">
+        <ul class="mb-1">
+          {% for s in growth_forecast.crop_suggestions %}
+            <li>
+              <strong>{{ s.crop }}</strong> – suitability {{ s.suitability }}
+            </li>
+          {% endfor %}
+        </ul>
+        <p class="text-muted mb-0">
+          These are derived from soil score and scenario assumptions. In a full model you would
+          plug in multi-objective optimization (yield, profit, risk).
+        </p>
+      </div>
+    </div>
+
+    <div class="card shadow-sm mb-3">
+      <div class="card-header fw-bold">Backend Data Sources</div>
+      <div class="card-body small">
+        <ul class="mb-1">
+          {% for s in commons_data.sources %}
+            <li>{{ s }}</li>
+          {% endfor %}
+        </ul>
+        <p class="text-muted mb-0">
+          {{ commons_data.note }}
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
